@@ -39,7 +39,7 @@ public class Person {
 	@Column(name = "phone_number", nullable = false)
 	private String phoneNumber;
 	
-	@OneToOne(cascade = CascadeType.ALL)
+	@OneToOne(cascade = {CascadeType.PERSIST,CascadeType.MERGE,CascadeType.REMOVE})
 	@JoinColumn(name ="passport_id" , referencedColumnName = "passport_id")
 	private Passport passport;
 

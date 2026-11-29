@@ -13,6 +13,10 @@ public interface PersonService {
 	
 	List<PersonResponse> getPersonsDetails();
 	
+	PersonResponse updatePersonDetails(Long id  , PersonRequest personRequest);
+	
+	PersonResponse patchPersonDetails(Long id , PersonRequest personRequest);
+	
 	void deletePersonDetails(Long id);
 
 }
