@@ -6,9 +6,9 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.subbumaaya.dto.PassportDetailsResponse;
 import org.subbumaaya.dto.PassportRequest;
-import org.subbumaaya.dto.PassportResponse;
-import org.subbumaaya.dto.PersonResponse;
+import org.subbumaaya.dto.PersonDetailsResponse;
 import org.subbumaaya.entity.Passport;
 import org.subbumaaya.entity.Person;
 import org.subbumaaya.mapper.PassportMapper;
@@ -22,44 +22,48 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PassportServiceImpl implements PassportService {
 
-
 	private final PassportRepository passportRepository;
 
 	private final PassportMapper passportMapper;
 
 	private final PersonMapper personMapper;
 
-	
-
 	@Override
-	public PassportResponse getPassportDetails(Long id) {
+	public PassportDetailsResponse getPassportDetails(Long id) {
 		Passport passport = passportRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "id not found"));
-		PersonResponse personResponse = personMapper.toPersonResponse(passport.getPerson());
-		PassportResponse passportResponse = passportMapper.toPassportResponse(passport);
-		passportResponse.setPersonResponse(personResponse);
-		return passportResponse;
+
+		PersonDetailsResponse personDetailsResponse = personMapper.toPersonDetailsResponse(passport.getPerson());
+
+		PassportDetailsResponse passportDetailsResponse = passportMapper.toPassportDetailsResponse(passport);
+
+		passportDetailsResponse.setPersonDetailsResponse(personDetailsResponse);
+
+		return passportDetailsResponse;
 	}
 
 	@Override
-	public List<PassportResponse> getAllPassportDetails() {
+	public List<PassportDetailsResponse> getAllPassportDetails() {
 
 		List<Passport> list = passportRepository.findAll();
 
-		List<PassportResponse> listOfPassRes = new ArrayList<>();
+		List<PassportDetailsResponse> listOfPassRes = new ArrayList<>();
 
 		for (Passport passport : list) {
-			PersonResponse personResponse = personMapper.toPersonResponse(passport.getPerson());
-			PassportResponse passportResponse = passportMapper.toPassportResponse(passport);
-			passportResponse.setPersonResponse(personResponse);
-			listOfPassRes.add(passportResponse);
+			PersonDetailsResponse personDetailsResponse = personMapper.toPersonDetailsResponse(passport.getPerson());
+
+			PassportDetailsResponse passportDetailsResponse = passportMapper.toPassportDetailsResponse(passport);
+
+			passportDetailsResponse.setPersonDetailsResponse(personDetailsResponse);
+
+			listOfPassRes.add(passportDetailsResponse);
 		}
 
 		return listOfPassRes;
 	}
 
 	@Override
-	public PassportResponse addPassport(PassportRequest passportRequest) {
+	public PassportDetailsResponse addPassport(PassportRequest passportRequest) {
 
 		Person person = personMapper.toPerson(passportRequest.getPersonRequest());
 
@@ -71,13 +75,13 @@ public class PassportServiceImpl implements PassportService {
 
 		Passport savedPassport = passportRepository.save(passport);
 
-		PersonResponse personResponse = personMapper.toPersonResponse(savedPassport.getPerson());
+		PersonDetailsResponse personDetailsResponse = personMapper.toPersonDetailsResponse(savedPassport.getPerson());
 
-		PassportResponse passportResponse = passportMapper.toPassportResponse(savedPassport);
+		PassportDetailsResponse passportDetailsResponse = passportMapper.toPassportDetailsResponse(savedPassport);
 
-		passportResponse.setPersonResponse(personResponse);
+		passportDetailsResponse.setPersonDetailsResponse(personDetailsResponse);
 
-		return passportResponse;
+		return passportDetailsResponse;
 	}
 
 	@Override
@@ -87,6 +91,61 @@ public class PassportServiceImpl implements PassportService {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "id not found");
 		passportRepository.deleteById(id);
 
+	}
+
+	@Override
+	public PassportDetailsResponse updatePassportDetails(Long id, PassportRequest passportRequest) {
+
+		Passport passport = passportRepository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "id not found"));
+
+		Person person = passport.getPerson();
+
+		passportMapper.updatePassport(passportRequest, passport);
+
+		personMapper.updatePerson(passportRequest.getPersonRequest(), person);
+
+		passport.setPerson(person);
+
+		person.setPassport(passport);
+
+		Passport updatedPassport = passportRepository.save(passport);
+
+		PassportDetailsResponse passportDetailsResponse = passportMapper.toPassportDetailsResponse(updatedPassport);
+
+		PersonDetailsResponse personDetailsResponse = personMapper.toPersonDetailsResponse(updatedPassport.getPerson());
+
+		passportDetailsResponse.setPersonDetailsResponse(personDetailsResponse);
+
+		return passportDetailsResponse;
+	}
+
+	@Override
+	public PassportDetailsResponse patchPassportDetails(Long id, PassportRequest passportRequest) {
+
+		Passport passport = passportRepository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "id not found"));
+
+		Person person = passport.getPerson();
+
+		passportMapper.patchPassport(passportRequest, passport);
+
+		personMapper.patchPerson(passportRequest.getPersonRequest(), person);
+
+		person.setPassport(passport);
+		
+		passport.setPerson(person);
+
+
+		Passport updatedPassport = passportRepository.save(passport);
+
+		PassportDetailsResponse passportDetailsResponse = passportMapper.toPassportDetailsResponse(updatedPassport);
+
+		PersonDetailsResponse personDetailsResponse = personMapper.toPersonDetailsResponse(updatedPassport.getPerson());
+
+		passportDetailsResponse.setPersonDetailsResponse(personDetailsResponse);
+
+		return passportDetailsResponse;
 	}
 
 }

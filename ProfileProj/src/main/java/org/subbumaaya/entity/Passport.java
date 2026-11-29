@@ -37,7 +37,7 @@ public class Passport {
 	@Column(name = "age", nullable = false)
 	private Integer age;
 	
-	@OneToOne(mappedBy = "passport" , cascade = CascadeType.PERSIST)
+	@OneToOne(mappedBy = "passport" , cascade = {CascadeType.PERSIST , CascadeType.REMOVE , CascadeType.MERGE})
 	private Person person;
 
 }

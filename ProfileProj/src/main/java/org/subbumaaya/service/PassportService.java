@@ -2,16 +2,20 @@ package org.subbumaaya.service;
 
 import java.util.List;
 
+import org.subbumaaya.dto.PassportDetailsResponse;
 import org.subbumaaya.dto.PassportRequest;
-import org.subbumaaya.dto.PassportResponse;
 
 public interface PassportService {
 	
-	PassportResponse getPassportDetails(Long id);
+	PassportDetailsResponse getPassportDetails(Long id);
 	
-	List<PassportResponse> getAllPassportDetails();
+	List<PassportDetailsResponse> getAllPassportDetails();
 	
-	PassportResponse addPassport(PassportRequest passportRequest);
+	PassportDetailsResponse addPassport(PassportRequest passportRequest);
+	
+	PassportDetailsResponse updatePassportDetails(Long id , PassportRequest passportRequest);
+	
+	PassportDetailsResponse patchPassportDetails(Long id , PassportRequest passportRequest);
 	
 	void deletePassport(Long id);
 
