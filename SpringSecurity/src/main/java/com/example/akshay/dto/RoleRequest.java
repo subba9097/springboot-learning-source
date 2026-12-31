@@ -1,0 +1,16 @@
+package com.example.akshay.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+public class RoleRequest {
+	
+	private String role;
+
+}
